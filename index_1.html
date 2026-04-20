@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LayoutShift — Restyle any website, instantly</title>
+<meta name="description" content="A free browser extension that applies beautiful layout presets to any website. Focus mode, dark mode, newspaper layout, minimal mode and more.">
+<meta property="og:title" content="LayoutShift — Restyle any website, instantly">
+<meta property="og:description" content="Free browser extension. Apply layout presets to any website in one click.">
+<meta name="theme-color" content="#0f0f0f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0c0c0c;
+    --bg2: #161616;
+    --bg3: #1e1e1e;
+    --text: #f0ede8;
+    --text2: #888;
+    --text3: #555;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --accent: #f0ede8;
+    --green: #3dba78;
+    --green-dim: rgba(61,186,120,0.12);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem;
+    height: 56px;
+    border-bottom: 0.5px solid var(--border);
+    background: rgba(12,12,12,0.85);
+    backdrop-filter: blur(12px);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 9px; }
+  .nav-mark {
+    width: 28px; height: 28px;
+    background: var(--text);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-mark svg { width: 15px; height: 15px; }
+  .nav-name { font-size: 15px; font-weight: 500; letter-spacing: -0.02em; }
+  .nav-links { display: flex; align-items: center; gap: 24px; }
+  .nav-links a { font-size: 13px; color: var(--text2); transition: color 0.15s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    font-size: 13px; font-weight: 500;
+    padding: 7px 16px;
+    background: var(--text);
+    color: var(--bg);
+    border-radius: 8px;
+    transition: opacity 0.15s;
+  }
+  .nav-cta:hover { opacity: 0.88; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 7rem 1.5rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -200px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(61,186,120,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 0.5px solid var(--green);
+    background: var(--green-dim);
+    color: var(--green);
+    margin-bottom: 2rem;
+    letter-spacing: 0.03em;
+  }
+  .hero-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .hero h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    max-width: 800px;
+  }
+  .hero h1 em { font-style: italic; color: var(--text2); }
+  .hero-sub {
+    font-size: clamp(16px, 2.5vw, 19px);
+    color: var(--text2);
+    max-width: 480px;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+  }
+  .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    font-size: 15px; font-weight: 500;
+    padding: 13px 28px;
+    background: var(--text);
+    color: var(--bg);
+    border-radius: 10px;
+    transition: opacity 0.15s;
+    font-family: inherit;
+  }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-ghost {
+    font-size: 15px;
+    padding: 13px 24px;
+    border: 0.5px solid var(--border2);
+    border-radius: 10px;
+    color: var(--text2);
+    transition: border-color 0.15s, color 0.15s;
+    font-family: inherit;
+  }
+  .btn-ghost:hover { border-color: var(--text3); color: var(--text); }
+  .hero-note { margin-top: 1.5rem; font-size: 12px; color: var(--text3); }
+
+  /* BROWSER MOCKUP */
+  .mockup-wrap {
+    max-width: 860px; margin: 5rem auto 0;
+    padding: 0 1.5rem;
+  }
+  .browser-frame {
+    border: 0.5px solid var(--border2);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--bg2);
+  }
+  .browser-chrome {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    background: var(--bg3);
+    border-bottom: 0.5px solid var(--border);
+  }
+  .b-dots { display: flex; gap: 5px; }
+  .b-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .b-url {
+    flex: 1; height: 22px;
+    background: var(--bg2);
+    border-radius: 5px;
+    border: 0.5px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0 10px;
+    font-size: 11px; color: var(--text3);
+  }
+  .browser-body {
+    display: grid; grid-template-columns: 180px 1fr;
+    min-height: 340px;
+  }
+  .ext-sidebar {
+    border-right: 0.5px solid var(--border);
+    padding: 16px 12px;
+    background: var(--bg2);
+  }
+  .ext-sidebar-header {
+    display: flex; align-items: center; gap: 7px;
+    margin-bottom: 14px; padding-bottom: 12px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .ext-mark {
+    width: 20px; height: 20px; background: var(--text); border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ext-mark svg { width: 11px; height: 11px; }
+  .ext-title { font-size: 12px; font-weight: 500; }
+  .preset-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 8px; border-radius: 6px;
+    margin-bottom: 2px; cursor: pointer;
+    border: 0.5px solid transparent;
+    transition: background 0.1s;
+  }
+  .preset-item.on {
+    background: rgba(255,255,255,0.06);
+    border-color: var(--border2);
+  }
+  .preset-icon {
+    width: 22px; height: 22px; border-radius: 5px;
+    background: var(--bg3); border: 0.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: var(--text2); flex-shrink: 0;
+  }
+  .preset-item.on .preset-icon { background: var(--text); color: var(--bg); }
+  .preset-name { font-size: 12px; color: var(--text2); }
+  .preset-item.on .preset-name { color: var(--text); font-weight: 500; }
+  .page-preview {
+    padding: 20px 24px;
+    background: #f5f4f0;
+  }
+  .pp-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 14px; border-bottom: 0.5px solid #ddd; margin-bottom: 16px;
+  }
+  .pp-logo { font-size: 13px; font-weight: 600; color: #111; font-family: Georgia, serif; }
+  .pp-links { display: flex; gap: 14px; }
+  .pp-link { font-size: 11px; color: #888; }
+  .pp-tag { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: #aaa; margin-bottom: 6px; }
+  .pp-h1 { font-size: 22px; font-weight: 700; color: #111; margin-bottom: 8px; font-family: Georgia, serif; line-height: 1.25; }
+  .pp-p { font-size: 12px; line-height: 1.8; color: #444; max-width: 480px; }
+
+  /* PRESETS SECTION */
+  .section { padding: 6rem 1.5rem; max-width: 1000px; margin: 0 auto; }
+  .section-eyebrow {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text3); margin-bottom: 1rem;
+  }
+  .section h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 400; line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+  .section-sub { font-size: 16px; color: var(--text2); max-width: 440px; line-height: 1.7; margin-bottom: 3rem; }
+
+  .presets-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1px; border: 0.5px solid var(--border); border-radius: 14px; overflow: hidden;
+  }
+  .preset-card {
+    padding: 1.5rem;
+    background: var(--bg2);
+    border-right: 0.5px solid var(--border);
+    border-bottom: 0.5px solid var(--border);
+    transition: background 0.15s;
+  }
+  .preset-card:hover { background: var(--bg3); }
+  .preset-card-icon {
+    width: 36px; height: 36px; border-radius: 9px;
+    background: var(--bg3); border: 0.5px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; margin-bottom: 1rem;
+  }
+  .preset-card h3 { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+  .preset-card p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+  /* BROWSERS SECTION */
+  .browsers-row {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    margin-top: 2rem;
+  }
+  .browser-chip {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 14px;
+    border: 0.5px solid var(--border2);
+    border-radius: 8px;
+    background: var(--bg2);
+    font-size: 13px; color: var(--text2);
+  }
+  .browser-chip-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+
+  /* HOW IT WORKS */
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin-top: 3rem; }
+  .step-card {
+    padding: 1.5rem;
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg2);
+  }
+  .step-num {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 0.5px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 500; color: var(--text2);
+    margin-bottom: 1rem;
+  }
+  .step-card h3 { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+  .step-card p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+  /* CTA SECTION */
+  .cta-section {
+    text-align: center;
+    padding: 6rem 1.5rem;
+    border-top: 0.5px solid var(--border);
+  }
+  .cta-section h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 400; letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+  .cta-section p { font-size: 16px; color: var(--text2); margin-bottom: 2rem; }
+
+  /* FOOTER */
+  footer {
+    padding: 2rem 1.5rem;
+    border-top: 0.5px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    max-width: 1000px; margin: 0 auto;
+  }
+  footer p { font-size: 12px; color: var(--text3); }
+  .footer-links { display: flex; gap: 18px; }
+  .footer-links a { font-size: 12px; color: var(--text3); transition: color 0.15s; }
+  .footer-links a:hover { color: var(--text2); }
+
+  @media (max-width: 640px) {
+    .browser-body { grid-template-columns: 1fr; }
+    .ext-sidebar { display: none; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div class="nav-mark">
+      <svg viewBox="0 0 15 15" fill="none">
+        <rect x="0.5" y="0.5" width="5" height="14" rx="1.5" fill="#0c0c0c"/>
+        <rect x="8" y="0.5" width="6.5" height="6" rx="1.5" fill="#0c0c0c"/>
+        <rect x="8" y="8.5" width="6.5" height="6" rx="1.5" fill="#0c0c0c" opacity="0.5"/>
+      </svg>
+    </div>
+    <span class="nav-name">LayoutShift</span>
+  </div>
+  <div class="nav-links">
+    <a href="#presets">Presets</a>
+    <a href="#how">How it works</a>
+    <a href="https://github.com/yourusername/layoutshift">GitHub</a>
+    <a href="https://chromewebstore.google.com" class="nav-cta">Install free</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge">
+    <div class="hero-badge-dot"></div>
+    Free — no account required
+  </div>
+  <h1>Restyle <em>any</em> website,<br>instantly</h1>
+  <p class="hero-sub">A browser extension that applies beautiful layout presets to any page. One click. Any site.</p>
+  <div class="hero-btns">
+    <a href="https://chromewebstore.google.com" class="btn-primary">Install for Chrome — free</a>
+    <a href="https://github.com/yourusername/layoutshift" class="btn-ghost">View on GitHub</a>
+  </div>
+  <p class="hero-note">Also works on Firefox · Brave · Opera · Edge</p>
+
+  <div class="mockup-wrap">
+    <div class="browser-frame">
+      <div class="browser-chrome">
+        <div class="b-dots">
+          <div class="b-dot" style="background:#e24b4a;opacity:0.7"></div>
+          <div class="b-dot" style="background:#ef9f27;opacity:0.7"></div>
+          <div class="b-dot" style="background:#639922;opacity:0.7"></div>
+        </div>
+        <div class="b-url">blog.example.com/article</div>
+      </div>
+      <div class="browser-body">
+        <div class="ext-sidebar">
+          <div class="ext-sidebar-header">
+            <div class="ext-mark">
+              <svg viewBox="0 0 11 11" fill="none">
+                <rect x="0.5" y="0.5" width="3.5" height="10" rx="1" fill="#0c0c0c"/>
+                <rect x="6" y="0.5" width="4.5" height="4" rx="1" fill="#0c0c0c"/>
+                <rect x="6" y="6.5" width="4.5" height="4" rx="1" fill="#0c0c0c" opacity="0.5"/>
+              </svg>
+            </div>
+            <span class="ext-title">LayoutShift</span>
+          </div>
+          <div class="preset-item on">
+            <div class="preset-icon">◎</div>
+            <span class="preset-name">Focus</span>
+          </div>
+          <div class="preset-item">
+            <div class="preset-icon">◑</div>
+            <span class="preset-name">Dark mode</span>
+          </div>
+          <div class="preset-item">
+            <div class="preset-icon">▤</div>
+            <span class="preset-name">Newspaper</span>
+          </div>
+          <div class="preset-item">
+            <div class="preset-icon">—</div>
+            <span class="preset-name">Minimal</span>
+          </div>
+          <div class="preset-item">
+            <div class="preset-icon">⊡</div>
+            <span class="preset-name">Spacious</span>
+          </div>
+          <div class="preset-item">
+            <div class="preset-icon">✎</div>
+            <span class="preset-name">Custom CSS</span>
+          </div>
+        </div>
+        <div class="page-preview">
+          <div class="pp-nav">
+            <span class="pp-logo">The Example Blog</span>
+            <div class="pp-links">
+              <span class="pp-link">Home</span>
+              <span class="pp-link">Articles</span>
+            </div>
+          </div>
+          <div class="pp-tag">Productivity</div>
+          <div class="pp-h1">How to actually focus in a world full of distractions</div>
+          <div class="pp-p">We live in an age where attention is constantly under siege. Every app, notification, and social feed is engineered to pull you away from deep work. Here is how to take it back for good.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="presets">
+  <p class="section-eyebrow">What's included</p>
+  <h2>Six presets, endless control</h2>
+  <p class="section-sub">Each preset transforms how any website looks and feels. Switch between them instantly, saved per site.</p>
+  <div class="presets-grid">
+    <div class="preset-card">
+      <div class="preset-card-icon">◎</div>
+      <h3>Focus</h3>
+      <p>Strips clutter, centres content, sets a readable serif font. Hides ads, sidebars, and banners.</p>
+    </div>
+    <div class="preset-card">
+      <div class="preset-card-icon">◑</div>
+      <h3>Dark mode</h3>
+      <p>Forces a dark background on any site — even ones that don't support it natively.</p>
+    </div>
+    <div class="preset-card">
+      <div class="preset-card-icon">▤</div>
+      <h3>Newspaper</h3>
+      <p>Two-column editorial layout with serif typography. Makes long articles feel like print.</p>
+    </div>
+    <div class="preset-card">
+      <div class="preset-card-icon">—</div>
+      <h3>Minimal</h3>
+      <p>Removes navigation, banners, cookie notices, and social widgets. Pure content only.</p>
+    </div>
+    <div class="preset-card">
+      <div class="preset-card-icon">⊡</div>
+      <h3>Spacious</h3>
+      <p>Increases font size, line height, and padding. Better for reading on large screens.</p>
+    </div>
+    <div class="preset-card">
+      <div class="preset-card-icon">✎</div>
+      <h3>Custom CSS</h3>
+      <p>Write any CSS you want and apply it to the current page. Saved automatically per site.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="browsers">
+  <p class="section-eyebrow">Compatibility</p>
+  <h2>One extension,<br>every browser</h2>
+  <p class="section-sub">Built on Manifest V3 — the modern standard supported by all major browsers. Install once, works everywhere.</p>
+  <div class="browsers-row">
+    <div class="browser-chip"><div class="browser-chip-dot"></div>Chrome</div>
+    <div class="browser-chip"><div class="browser-chip-dot"></div>Firefox</div>
+    <div class="browser-chip"><div class="browser-chip-dot"></div>Brave</div>
+    <div class="browser-chip"><div class="browser-chip-dot"></div>Opera</div>
+    <div class="browser-chip"><div class="browser-chip-dot"></div>Edge</div>
+    <div class="browser-chip"><div class="browser-chip-dot"></div>Vivaldi</div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <p class="section-eyebrow">How it works</p>
+  <h2>Simple by design</h2>
+  <p class="section-sub">No accounts. No tracking. No backend. Everything runs locally in your browser.</p>
+  <div class="steps">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <h3>Install the extension</h3>
+      <p>Add it from the Chrome Web Store or Firefox Add-ons. Free, one click.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <h3>Visit any website</h3>
+      <p>Navigate to any page. Click the LayoutShift icon in your toolbar.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <h3>Pick a preset</h3>
+      <p>Choose from 6 built-in layouts or write your own CSS. The page transforms instantly.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">4</div>
+      <h3>Settings save automatically</h3>
+      <p>Your choice is remembered per site. Every visit applies your preferred layout.</p>
+    </div>
+  </div>
+</section>
+
+<div class="cta-section">
+  <h2>Your web, your rules.</h2>
+  <p>Free forever. No sign-up required.</p>
+  <a href="https://chromewebstore.google.com" class="btn-primary">Install LayoutShift — free</a>
+</div>
+
+<footer>
+  <p>LayoutShift — free & open source</p>
+  <div class="footer-links">
+    <a href="https://github.com/yourusername/layoutshift">GitHub</a>
+    <a href="https://chromewebstore.google.com">Chrome Web Store</a>
+    <a href="https://addons.mozilla.org">Firefox Add-ons</a>
+  </div>
+</footer>
+
+</body>
+</html>
